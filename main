@@ -1,0 +1,174 @@
+import java.util.*;
+import java.time.LocalDateTime;
+import javax.swing.*;
+
+// Data Models
+class Customer {
+    String username, password;
+    Customer(String username, String password) {
+        this.username = username;
+        this.password = password;
+    }
+}
+
+class Parcel {
+    String trackingId, sender, receiver, status;
+    LocalDateTime lastUpdate;
+
+    Parcel(String trackingId, String sender, String receiver, String status) {
+        this.trackingId = trackingId;
+        this.sender = sender;
+        this.receiver = receiver;
+        this.status = status;
+        this.lastUpdate = LocalDateTime.now();
+    }
+
+    void updateStatus(String newStatus) {
+        this.status = newStatus;
+        this.lastUpdate = LocalDateTime.now();
+    }
+}
+
+class Branch {
+    String name, location;
+    Branch(String name, String location) {
+        this.name = name;
+        this.location = location;
+    }
+}
+
+// Main Class
+public class Jeeva {
+    static Scanner sc = new Scanner(System.in);
+    static List<Customer> customers = new ArrayList<>();
+    static List<Parcel> parcels = new ArrayList<>();
+    static List<Branch> branches = new ArrayList<>();
+
+    public static void main(String[] args) {
+        // Sample data
+        branches.add(new Branch("Main Branch", "Chennai"));
+        branches.add(new Branch("North Branch", "Delhi"));
+        branches.add(new Branch("South Branch", "Bangalore"));
+        parcels.add(new Parcel("PQ123", "Arun", "Kumar", "In Transit"));
+        parcels.add(new Parcel("PQ456", "Ravi", "Mohan", "Delivered"));
+        customers.add(new Customer("admin", "1234"));
+
+        System.out.println("\n===== POST OFFICE MODERNIZATION SYSTEM =====");
+        while (true) {
+            System.out.println("\n1. Login  2. Register  3. Exit");
+            System.out.print("Enter choice: ");
+            int choice = sc.nextInt(); sc.nextLine();
+
+            switch (choice) {
+                case 1 -> login();
+                case 2 -> register();
+                case 3 -> {
+                    System.out.println("Thank you for using Post Office System!");
+                    return;
+                }
+                default -> System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+
+    // User Login
+    static void login() {
+        System.out.print("Enter username: ");
+        String user = sc.nextLine();
+        System.out.print("Enter password: ");
+        String pass = sc.nextLine();
+
+        for (Customer c : customers) {
+            if (c.username.equals(user) && c.password.equals(pass)) {
+                System.out.println("\nLogin successful! Welcome, " + c.username);
+                dashboard();
+                return;
+            }
+        }
+        System.out.println("Invalid credentials. Try again.");
+    }
+
+    // New User Registration
+    static void register() {
+        System.out.print("Enter new username: ");
+        String user = sc.nextLine();
+        System.out.print("Enter password: ");
+        String pass = sc.nextLine();
+        customers.add(new Customer(user, pass));
+        System.out.println("Registration successful! Please login to continue.");
+    }
+
+    // Dashboard with Dynamic Services
+    static void dashboard() {
+        while (true) {
+            System.out.println("\n---- Select a Service ----");
+            System.out.println("1. Mail Service\n2. Courier Service\n3. Finance Service\n4. Track Parcel\n5. Exit");
+            System.out.print("Choose service: ");
+            int choice = sc.nextInt(); sc.nextLine();
+
+            switch (choice) {
+                case 1 -> mailService();
+                case 2 -> courierService();
+                case 3 -> financeService();
+                case 4 -> trackParcel();
+                case 5 -> {
+                    System.out.println("Logged out successfully.\n");
+                    return;
+                }
+                default -> System.out.println("Invalid choice.");
+            }
+        }
+    }
+
+    // Mail Service
+    static void mailService() {
+        System.out.println("\n=== MAIL SERVICE ===");
+        System.out.print("Enter sender name: ");
+        String sender = sc.nextLine();
+        System.out.print("Enter receiver name: ");
+        String receiver = sc.nextLine();
+        String id = "M" + (100 + new Random().nextInt(900));
+        parcels.add(new Parcel(id, sender, receiver, "Mail Sent"));
+        System.out.println("Mail booked successfully! Tracking ID: " + id);
+    }
+
+    // Courier Service
+    static void courierService() {
+        System.out.println("\n=== COURIER SERVICE ===");
+        System.out.print("Enter sender name: ");
+        String sender = sc.nextLine();
+        System.out.print("Enter receiver name: ");
+        String receiver = sc.nextLine();
+        String id = "C" + (100 + new Random().nextInt(900));
+        parcels.add(new Parcel(id, sender, receiver, "Courier Dispatched"));
+        System.out.println("Courier booked successfully! Tracking ID: " + id);
+    }
+
+    // Finance Service (Bill Payment)
+    static void financeService() {
+        System.out.println("\n=== FINANCE SERVICE ===");
+        System.out.print("Enter bill type (Electricity / Water / Mobile): ");
+        String bill = sc.nextLine();
+        System.out.print("Enter amount: ₹");
+        double amt = sc.nextDouble(); sc.nextLine();
+        System.out.println("Processing payment...");
+        System.out.println("✅ " + bill + " bill of ₹" + amt + " paid successfully!");
+    }
+
+    // Track Parcel
+    static void trackParcel() {
+        System.out.print("\nEnter Tracking ID: ");
+        String id = sc.nextLine();
+        for (Parcel p : parcels) {
+            if (p.trackingId.equalsIgnoreCase(id)) {
+                System.out.println("\n=== TRACKING DETAILS ===");
+                System.out.println("Sender: " + p.sender);
+                System.out.println("Receiver: " + p.receiver);
+                System.out.println("Status: " + p.status);
+                System.out.println("Last Updated: " + p.lastUpdate);
+                return;
+            }
+        }
+        System.out.println("Tracking ID not found.");
+    }
+}
